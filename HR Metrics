@@ -1,0 +1,75 @@
+print("This program compares physiological data from Peloton cycling workouts")
+
+workouts = []
+
+workout_number = int(input("How many workout entries will you be entering? "))
+
+for i in range(workout_number):
+    print("")
+    print("Workout Entry", i + 1)
+
+    workout_date = input("Date (ex: May 7 2026): ")
+    workout_time = input("Workout time (morning/afternoon): ")
+    workout_day = input("Day of the week: ")
+
+    sleep_qual = int(input("Sleep quality (1-10): "))
+    resting_hr = int(input("Resting HR: "))
+    peak_hr = int(input("Peak HR: "))
+    total_output = float(input("Total output (kJ): "))
+    rpe = int(input("RPE (1-10): "))
+    av_hr = int(input("Average HR: "))
+    hr_min0 = int(input("HR at minute 0: "))
+    hr_min1 = int(input("HR at minute 1: "))
+    hr_min2 = int(input("HR at minute 2: "))
+    time_to_rest_hr = float(input("Time back to resting HR (minutes): "))
+    notes = input("Important notes: ")
+
+    hrr_1 = peak_hr - hr_min1
+    hrr_2 = peak_hr - hr_min2
+
+    
+    recovery_efficiency = hrr_1 / peak_hr if peak_hr != 0 else 0 #How quickly do I recover based on my peak HR?
+    strain_ratio = av_hr / peak_hr if peak_hr != 0 else 0 # How close did I stay to my peak HR?
+    effort_efficiency = rpe / total_output if total_output != 0 else 0 #How itense did I perceive the workout to be compared to my total output?
+    fatigue_index = rpe / hrr_1 if hrr_1 != 0 else #How intense did I perceive my workout to be compared to my recovery rate after 1 min?
+    readiness_ratio = hrr_1 / resting_hr if resting_hr != 0 else 0 #How quickly am I returning back to baseline?
+
+    workout = {
+        "date": workout_date,
+        "time": workout_time,
+        "day": workout_day,
+        "sleep": sleep_qual,
+        "resting_hr": resting_hr,
+        "peak_hr": peak_hr,
+        "output": total_output,
+        "rpe": rpe,
+        "avg_hr": av_hr,
+        "hr_0": hr_min0,
+        "hr_1": hr_min1,
+        "hr_2": hr_min2,
+        "time_to_rest": time_to_rest_hr,
+        "hrr_1": hrr_1,
+        "hrr_2": hrr_2,
+
+        # Relationships
+        "recovery_efficiency": recovery_efficiency,
+        "strain_ratio": strain_ratio,
+        "effort_efficiency": effort_efficiency,
+        "fatigue_index": fatigue_index,
+        "readiness_ratio": readiness_ratio,
+
+        "notes": notes
+    }
+
+    workouts.append(workout)
+
+print("")
+print("Summary of Workouts:")
+
+for w in workouts:
+    print("")
+    print("Date:", w["date"])
+    print("HRR (1 min):", w["hrr_1"])
+    print("Recovery Efficiency:", round(w["recovery_efficiency"], 3))
+    print("Strain Ratio:", round(w["strain_ratio"], 3))
+    print("Fatigue Index:", round(w["fatigue_index"], 3))
