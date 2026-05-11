@@ -21,18 +21,31 @@ for i in range(workout_number):
     hr_min0 = int(input("HR at minute 0: "))
     hr_min1 = int(input("HR at minute 1: "))
     hr_min2 = int(input("HR at minute 2: "))
-    time_to_rest_hr = float(input("Time back to resting HR (minutes): "))
+    time_input = input("Time back to resting HR (MM:SS): ")
     notes = input("Important notes: ")
 
     hrr_1 = peak_hr - hr_min1
     hrr_2 = peak_hr - hr_min2
 
-    
-    recovery_efficiency = hrr_1 / peak_hr if peak_hr != 0 else 0 #How quickly do I recover based on my peak HR?
-    strain_ratio = av_hr / peak_hr if peak_hr != 0 else 0 # How close did I stay to my peak HR?
-    effort_efficiency = rpe / total_output if total_output != 0 else 0 #How itense did I perceive the workout to be compared to my total output?
-    fatigue_index = rpe / hrr_1 if hrr_1 != 0 else #How intense did I perceive my workout to be compared to my recovery rate after 1 min?
-    readiness_ratio = hrr_1 / resting_hr if resting_hr != 0 else 0 #How quickly am I returning back to baseline?
+    if ":" in time_input:
+        parts = time_input.split(":")
+
+        if len(parts) == 2:
+            minutes = int(parts[0])
+            seconds = int(parts[1])
+            time_to_rest_hr = minutes * 60 + seconds
+        else:
+            print("Invalid format. Using 0.")
+            time_to_rest_hr = 0
+    else:
+        print("Invalid format. Use MM:SS")
+        time_to_rest_hr = 0
+
+    recovery_efficiency = float(hrr_1) / float(peak_hr)
+    strain_ratio = float(av_hr) / float(peak_hr)
+    effort_efficiency = float(rpe) / float(total_output)
+    fatigue_index = float(rpe) / float(hrr_1)
+    readiness_ratio = float(hrr_1) / float(resting_hr)
 
     workout = {
         "date": workout_date,
@@ -50,18 +63,79 @@ for i in range(workout_number):
         "time_to_rest": time_to_rest_hr,
         "hrr_1": hrr_1,
         "hrr_2": hrr_2,
-
-        # Relationships
         "recovery_efficiency": recovery_efficiency,
         "strain_ratio": strain_ratio,
         "effort_efficiency": effort_efficiency,
         "fatigue_index": fatigue_index,
         "readiness_ratio": readiness_ratio,
-
         "notes": notes
     }
 
     workouts.append(workout)
+    
+
+# ---------- BASELINE AVERAGES ----------
+
+metrics = [
+    "resting_hr",
+    "peak_hr",
+    "avg_hr",
+    "hrr_1",
+    "hrr_2",
+    "recovery_efficiency",
+    "strain_ratio",
+    "fatigue_index",
+    "readiness_ratio",
+    "sleep",
+    "rpe",
+    "output",
+    "time_to_rest"
+]
+
+baseline = {}
+standard_deviation = {}
+
+for metric in metrics:
+    total = 0
+
+    for w in workouts:
+        total = total + w[metric]
+
+    avg = total / float(len(workouts))
+    baseline[metric] = avg
+
+    squared_diff_total = 0
+
+    for w in workouts:
+        diff = w[metric] - avg
+        squared_diff_total = squared_diff_total + (diff * diff)
+
+    variance = squared_diff_total / float(len(workouts))
+    sd = variance ** 0.5
+
+    standard_deviation[metric] = sd
+
+# ---------- Z-SCORES ----------
+
+for w in workouts:
+    for metric in metrics:
+        sd = standard_deviation[metric]
+
+        if sd != 0:
+            z_score = (w[metric] - baseline[metric]) / sd
+        else:
+            z_score = 0
+
+        z_name = metric + "_z"
+        w[z_name] = z_score
+
+# ---------- OUTPUT ----------
+
+print("")
+print("Baseline Averages:")
+
+for metric in metrics:
+    print(metric, "average:", round(baseline[metric], 3))
 
 print("")
 print("Summary of Workouts:")
@@ -73,3 +147,16 @@ for w in workouts:
     print("Recovery Efficiency:", round(w["recovery_efficiency"], 3))
     print("Strain Ratio:", round(w["strain_ratio"], 3))
     print("Fatigue Index:", round(w["fatigue_index"], 3))
+
+print("")
+print("Workout Z-Score Summary:")
+
+for w in workouts:
+    print("")
+    print("Date:", w["date"])
+    print("Resting HR z-score:", round(w["resting_hr_z"], 3))
+    print("HRR 1-min z-score:", round(w["hrr_1_z"], 3))
+    print("Recovery Efficiency z-score:", round(w["recovery_efficiency_z"], 3))
+    print("Fatigue Index z-score:", round(w["fatigue_index_z"], 3))
+    print("Sleep z-score:", round(w["sleep_z"], 3))
+    print("RPE z-score:", round(w["rpe_z"], 3))
